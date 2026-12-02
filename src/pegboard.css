@@ -91,9 +91,9 @@
   width: 23.6%;
   height: 22.8%;
   margin: 0;
-  padding: 5%;
+  padding: 4px;
   background: #f5f3ee;
-  border: 3px solid #16181a;
+  border: 2px solid #16181a;
   box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.65),
     0 14px 32px rgba(0, 0, 0, 0.7);
@@ -101,6 +101,21 @@
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.35s ease;
   cursor: zoom-in;
+}
+
+.about .board .board-portrait .pin {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff7b6b 0%, #c82e24 60%, #7a140e 100%);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.7),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  z-index: 2;
 }
 
 .about .board .board-portrait img {

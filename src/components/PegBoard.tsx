@@ -83,6 +83,7 @@ export default function PegBoard() {
         </nav>
 
         <figure className="board-portrait">
+          <span className="pin" aria-hidden="true" />
           <img src={PORTRAIT} alt="Sambit Swain" />
         </figure>
       </div>
