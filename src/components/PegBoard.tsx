@@ -4,6 +4,8 @@ import { ledLogos } from '../lib/ledLogos'
 import board from '../assets/pegboard.jpg'
 import '../pegboard.css'
 
+const PORTRAIT = `${import.meta.env.BASE_URL}sambit-swain.jpg`
+
 /** LED dot-matrix brand marks — X, GitHub, LinkedIn, Mail. */
 const LEDS: [string, string, string[]][] = [
   ['X', profile.x, ledLogos.x],
@@ -79,6 +81,10 @@ export default function PegBoard() {
             </a>
           ))}
         </nav>
+
+        <figure className="board-portrait">
+          <img src={PORTRAIT} alt="Sambit Swain" />
+        </figure>
       </div>
     </div>
   )

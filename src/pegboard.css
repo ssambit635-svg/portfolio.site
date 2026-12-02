@@ -83,6 +83,42 @@
     0 44px 90px rgba(0, 0, 0, 0.85);
 }
 
+.about .board .board-portrait {
+  position: absolute;
+  z-index: 3;
+  left: 38.8%;
+  top: 6.8%;
+  width: 23.6%;
+  height: 22.8%;
+  margin: 0;
+  padding: 5%;
+  background: #f5f3ee;
+  border: 3px solid #16181a;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.65),
+    0 14px 32px rgba(0, 0, 0, 0.7);
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+  cursor: zoom-in;
+}
+
+.about .board .board-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about .board .board-portrait:hover,
+.about .board .board-portrait:focus-visible {
+  transform: scale(1.22);
+  z-index: 6;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.75),
+    0 28px 64px rgba(0, 0, 0, 0.85);
+}
+
 /* --- ambient light ------------------------------------------------------- */
 
 .board-underlight {
