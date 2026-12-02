@@ -1,0 +1,230 @@
+import * as THREE from 'three'
+
+export interface IslandController {
+  tick: (elapsed: number, dt: number, reducedMotion: boolean) => void
+}
+
+export function buildCityIsland(
+  scene: THREE.Scene,
+  track: <T extends THREE.BufferGeometry | THREE.Material | THREE.Texture>(item: T) => T,
+  plate: { width: number; depth: number },
+): IslandController {
+  const halfW = plate.width / 2
+  const halfD = plate.depth / 2
+
+  /* ——— 1. Solid 3D Ocean around the island ——————————————————————————————— */
+  const waterMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x071a20,
+      roughness: 0.18,
+      metalness: 0.38,
+    }),
+  )
+  const waterGeo = track(new THREE.BoxGeometry(plate.width + 28, 0.9, plate.depth + 24))
+  const water = new THREE.Mesh(waterGeo, waterMat)
+  water.position.set(0, -0.68, 0)
+  water.receiveShadow = true
+  scene.add(water)
+
+  // Subtle shoreline foam / seawall rim
+  const rimMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x163840,
+      roughness: 0.55,
+      metalness: 0.1,
+    }),
+  )
+  const rimGeo = track(new THREE.BoxGeometry(plate.width + 1.2, 0.25, plate.depth + 1.2))
+  const rim = new THREE.Mesh(rimGeo, rimMat)
+  rim.position.set(0, -0.25, 0)
+  rim.receiveShadow = true
+  scene.add(rim)
+
+  /* ——— 2. Shipyard / Harbor (front-right water) ————————————————————————— */
+  const dockMat = track(new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.75 }))
+  const dock = new THREE.Mesh(track(new THREE.BoxGeometry(8.5, 0.35, 3.2)), dockMat)
+  dock.position.set(halfW + 3.8, -0.08, halfD - 4.5)
+  dock.castShadow = true
+  dock.receiveShadow = true
+  scene.add(dock)
+
+  // Harbor crane
+  const craneMat = track(new THREE.MeshStandardMaterial({ color: 0xc86432, roughness: 0.5 }))
+  const craneMast = new THREE.Mesh(track(new THREE.BoxGeometry(0.45, 3.2, 0.45)), craneMat)
+  craneMast.position.set(halfW + 3.2, 1.6, halfD - 4.5)
+  craneMast.castShadow = true
+  scene.add(craneMast)
+
+  const craneArm = new THREE.Mesh(track(new THREE.BoxGeometry(3.8, 0.3, 0.35)), craneMat)
+  craneArm.position.set(halfW + 4.8, 3.1, halfD - 4.5)
+  craneArm.castShadow = true
+  scene.add(craneArm)
+
+  // Shipping containers on dock
+  const containerColors = [0x9e3a32, 0x2a6b68, 0xc48b2c]
+  containerColors.forEach((col, i) => {
+    const mat = track(new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 }))
+    const box = new THREE.Mesh(track(new THREE.BoxGeometry(1.6, 0.7, 0.8)), mat)
+    box.position.set(halfW + 1.4 + i * 1.9, 0.45, halfD - 5.2)
+    box.castShadow = true
+    scene.add(box)
+  })
+
+  // Cargo ship gliding in the water
+  const ship = new THREE.Group()
+  const hullMat = track(new THREE.MeshStandardMaterial({ color: 0x1e252b, roughness: 0.65 }))
+  const hull = new THREE.Mesh(track(new THREE.BoxGeometry(5.2, 0.75, 1.5)), hullMat)
+  hull.castShadow = true
+  ship.add(hull)
+
+  const bridgeMat = track(new THREE.MeshStandardMaterial({ color: 0xd8dad6, roughness: 0.5 }))
+  const bridge = new THREE.Mesh(track(new THREE.BoxGeometry(1.1, 0.9, 1.1)), bridgeMat)
+  bridge.position.set(-1.6, 0.75, 0)
+  bridge.castShadow = true
+  ship.add(bridge)
+
+  const shipCargo = new THREE.Mesh(
+    track(new THREE.BoxGeometry(2.4, 0.55, 1.1)),
+    track(new THREE.MeshStandardMaterial({ color: 0x2e7a74, roughness: 0.55 })),
+  )
+  shipCargo.position.set(0.6, 0.6, 0)
+  ship.add(shipCargo)
+
+  ship.position.set(halfW + 7.5, -0.05, halfD + 3)
+  scene.add(ship)
+
+  /* ——— 3. Working Airport (left-side apron) ————————————————————————————— */
+  const apronMat = track(new THREE.MeshStandardMaterial({ color: 0x1a1d21, roughness: 0.85 }))
+  const runway = new THREE.Mesh(
+    track(new THREE.BoxGeometry(5.6, 0.25, plate.depth - 4)),
+    apronMat,
+  )
+  runway.position.set(-halfW - 3.2, -0.05, 0)
+  runway.receiveShadow = true
+  scene.add(runway)
+
+  // Runway center dashes
+  const dashMat = track(new THREE.MeshStandardMaterial({ color: 0xdcdad2, roughness: 0.6 }))
+  for (let z = -halfD + 4; z <= halfD - 4; z += 2.6) {
+    const dash = new THREE.Mesh(track(new THREE.BoxGeometry(0.18, 0.03, 1.2)), dashMat)
+    dash.position.set(-halfW - 3.2, 0.09, z)
+    scene.add(dash)
+  }
+
+  // Control tower
+  const towerBase = new THREE.Mesh(
+    track(new THREE.BoxGeometry(1.2, 3.8, 1.2)),
+    track(new THREE.MeshStandardMaterial({ color: 0x353b42, roughness: 0.6 })),
+  )
+  towerBase.position.set(-halfW - 6.8, 1.9, -halfD + 6)
+  towerBase.castShadow = true
+  scene.add(towerBase)
+
+  const towerCab = new THREE.Mesh(
+    track(new THREE.CylinderGeometry(1.05, 0.8, 0.75, 8)),
+    track(
+      new THREE.MeshStandardMaterial({
+        color: 0x5ae6c8,
+        emissive: 0x1d7a68,
+        emissiveIntensity: 0.65,
+        roughness: 0.25,
+      }),
+    ),
+  )
+  towerCab.position.set(-halfW - 6.8, 4.1, -halfD + 6)
+  scene.add(towerCab)
+
+  // Airplane
+  const plane = new THREE.Group()
+  const planeMat = track(new THREE.MeshStandardMaterial({ color: 0xe6e8e6, roughness: 0.35 }))
+  const fuselage = new THREE.Mesh(track(new THREE.BoxGeometry(0.45, 0.42, 2.2)), planeMat)
+  fuselage.castShadow = true
+  plane.add(fuselage)
+  const wings = new THREE.Mesh(track(new THREE.BoxGeometry(2.6, 0.08, 0.55)), planeMat)
+  wings.position.set(0, 0.02, 0.1)
+  wings.castShadow = true
+  plane.add(wings)
+  const tail = new THREE.Mesh(track(new THREE.BoxGeometry(0.9, 0.4, 0.3)), planeMat)
+  tail.position.set(0, 0.25, -0.95)
+  plane.add(tail)
+  plane.position.set(-halfW - 3.2, 0.32, -halfD + 4)
+  scene.add(plane)
+
+  /* ——— 4. Occasional Helicopter —————————————————————————————————————————— */
+  const heli = new THREE.Group()
+  const heliMat = track(new THREE.MeshStandardMaterial({ color: 0x263238, roughness: 0.45 }))
+  const heliBody = new THREE.Mesh(track(new THREE.BoxGeometry(0.7, 0.55, 1.5)), heliMat)
+  heliBody.castShadow = true
+  heli.add(heliBody)
+
+  const heliTail = new THREE.Mesh(track(new THREE.BoxGeometry(0.18, 0.18, 1.2)), heliMat)
+  heliTail.position.set(0, 0.1, -1.2)
+  heli.add(heliTail)
+
+  const rotorMat = track(new THREE.MeshStandardMaterial({ color: 0x90a4ae, roughness: 0.3 }))
+  const mainRotor = new THREE.Mesh(track(new THREE.BoxGeometry(2.4, 0.04, 0.14)), rotorMat)
+  mainRotor.position.set(0, 0.38, 0)
+  heli.add(mainRotor)
+
+  heli.visible = false
+  scene.add(heli)
+
+  let heliTimer = 8 // first pass after ~8s, then every ~26s
+  let heliFlight = -1
+
+  return {
+    tick(elapsed, dt, reducedMotion) {
+      if (reducedMotion) {
+        ship.position.z = halfD - 2
+        plane.position.set(-halfW - 3.2, 0.32, 0)
+        heli.visible = false
+        return
+      }
+
+      // Gentle water shimmer
+      waterMat.roughness = 0.16 + Math.sin(elapsed * 0.9) * 0.03
+
+      // Cargo ship glides slowly along the harbor
+      const shipLoop = ((elapsed * 0.55) % (plate.depth + 16)) - (halfD + 8)
+      ship.position.z = shipLoop
+      ship.position.y = -0.05 + Math.sin(elapsed * 1.4) * 0.04
+
+      // Airplane takeoff & climb cycle (every 18s)
+      const planeCycle = elapsed % 18
+      if (planeCycle < 7) {
+        const t = planeCycle / 7
+        const z = -halfD + 4 + t * (plate.depth + 14)
+        const lift = t > 0.45 ? Math.pow((t - 0.45) / 0.55, 1.8) * 9 : 0
+        plane.visible = true
+        plane.position.set(-halfW - 3.2, 0.32 + lift, z)
+        plane.rotation.x = t > 0.45 ? -0.22 : 0
+      } else {
+        plane.visible = false
+      }
+
+      // Helicopter: rare flyby (~once every 26s)
+      if (heliFlight < 0) {
+        heliTimer -= dt
+        if (heliTimer <= 0) {
+          heliFlight = 0
+          heli.visible = true
+        }
+      } else {
+        heliFlight += dt / 9.5
+        if (heliFlight >= 1) {
+          heliFlight = -1
+          heliTimer = 24 + Math.random() * 10
+          heli.visible = false
+        } else {
+          const x = THREE.MathUtils.lerp(-halfW - 10, halfW + 10, heliFlight)
+          const z = Math.sin(heliFlight * Math.PI) * 5 - 2
+          const y = 10.5 + Math.sin(heliFlight * Math.PI * 2) * 0.8
+          heli.position.set(x, y, z)
+          heli.rotation.y = Math.PI / 2
+          heli.rotation.z = -0.12
+          mainRotor.rotation.y += dt * 28
+        }
+      }
+    },
+  }
+}

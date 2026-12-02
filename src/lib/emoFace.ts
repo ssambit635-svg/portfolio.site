@@ -12,9 +12,9 @@ export const emoFace = {
   /** His shell + headphone cups: the pivot for tilts, and the tap target. */
   head: {"x":36.047,"y":55.729,"w":8.14,"h":16.667},
   /** How bright a pixel has to be before it counts as paint, not glass. */
-  ceiling: 32,
+  ceiling: 36,
   eyes: [
-    {"core":{"x":38.517,"y":61.719,"w":0.945,"h":1.563},"socket":{"x":38.299,"y":61.328,"w":1.453,"h":2.344},"foot":{"left":3,"right":4,"up":3,"down":3},"roam":{"x":0.218,"y":0.291},"glass":"rgb(6, 16, 21)","peak":"rgb(75, 165, 165)","mid":"rgb(76, 151, 152)","glow":"rgb(9, 42, 46)"},
-    {"core":{"x":39.971,"y":61.458,"w":0.945,"h":1.693},"socket":{"x":39.68,"y":61.068,"w":1.526,"h":2.474},"foot":{"left":4,"right":4,"up":3,"down":3},"roam":{"x":0.218,"y":0.291},"glass":"rgb(9, 19, 24)","peak":"rgb(81, 162, 166)","mid":"rgb(80, 155, 155)","glow":"rgb(11, 45, 48)"}
+    {"core":{"x":38.517,"y":61.719,"w":0.945,"h":1.563},"socket":{"x":38.299,"y":61.328,"w":1.599,"h":2.344},"foot":{"left":3,"right":6,"up":3,"down":3},"roam":{"x":0.291,"y":0.291},"glass":"rgb(8, 18, 22)","peak":"rgb(91, 172, 169)","mid":"rgb(88, 155, 154)","glow":"rgb(17, 47, 50)"},
+    {"core":{"x":40.116,"y":61.458,"w":0.872,"h":1.693},"socket":{"x":39.753,"y":61.068,"w":1.453,"h":2.474},"foot":{"left":5,"right":3,"up":3,"down":3},"roam":{"x":0.291,"y":0.291},"glass":"rgb(11, 19, 25)","peak":"rgb(95, 167, 169)","mid":"rgb(89, 156, 157)","glow":"rgb(14, 49, 53)"}
   ],
 } as const

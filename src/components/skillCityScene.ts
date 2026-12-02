@@ -14,6 +14,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { techLogos, type TechLogo } from '../lib/techLogos'
 import { addCityProps } from './cityProps'
 import { createTraffic } from './cityTraffic'
+import { buildCityIsland } from './cityIsland'
 import {
   PLATE,
   PLOT,
@@ -880,6 +881,7 @@ export function createSkillCity(host: HTMLElement, options: SceneOptions): Skill
   const plate = new THREE.Mesh(plateGeometry, assets.plate)
   plate.receiveShadow = true
   scene.add(plate)
+  const island = buildCityIsland(scene, track, PLATE)
 
   const rectMesh: RectMesh = (rect, height, y, material) => {
     const geo = track(new THREE.BoxGeometry(rect.w, height, rect.d))
@@ -1761,6 +1763,7 @@ export function createSkillCity(host: HTMLElement, options: SceneOptions): Skill
     const dt = Math.min(64, now - last)
     last = now
     if (!inView || !visible) return
+    island.tick(now * 0.001, dt * 0.001, window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
     // Idle turntable, slow enough to read as a model on a platter.
     if (
