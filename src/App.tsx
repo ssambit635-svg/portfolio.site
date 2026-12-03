@@ -5,6 +5,7 @@ import RevealText from './components/RevealText'
 import PegBoard from './components/PegBoard'
 import EmoRobot from './components/EmoRobot'
 import HeroKeyboard from './components/HeroKeyboard'
+import { HeroClock } from './components/HeroClock'
 import WorksWheel from './components/WorksWheel'
 import Preloader from './components/Preloader'
 import ArrowIcon from './components/ArrowIcon'
@@ -112,8 +113,9 @@ function Hero() {
                 <ScreenLine text="From pixels to production." />
               </h1>
             </div>
-            <EmoRobot />
-            <HeroKeyboard />
+          <EmoRobot />
+          <HeroKeyboard />
+          <HeroClock />
           </div>
         </div>
         {/* Outside the frame: the photo is cropped top and bottom to bleed edge to
