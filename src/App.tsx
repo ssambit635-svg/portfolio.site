@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import MacLaptop from './components/MacLaptop'
 import SiteMenu from './components/SiteMenu'
 import RevealText from './components/RevealText'
 import PegBoard from './components/PegBoard'
 import EmoRobot from './components/EmoRobot'
 import HeroKeyboard from './components/HeroKeyboard'
+import { HeroClock } from './components/HeroClock'
 import WorksWheel from './components/WorksWheel'
 import Preloader from './components/Preloader'
 import ArrowIcon from './components/ArrowIcon'
@@ -112,8 +115,9 @@ function Hero() {
                 <ScreenLine text="From pixels to production." />
               </h1>
             </div>
-            <EmoRobot />
-            <HeroKeyboard />
+          <EmoRobot />
+          <HeroKeyboard />
+          <HeroClock />
           </div>
         </div>
         {/* Outside the frame: the photo is cropped top and bottom to bleed edge to
@@ -130,6 +134,28 @@ function Hero() {
     a drum, and the section keeps the gesture until the last piece has turned
     past the front — then the page carries on. */
 function Works() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.innerWidth <= 960) return
+    gsap.registerPlugin(ScrollTrigger)
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.works-row:nth-child(3n + 2)',
+        { y: 18 },
+        {
+          y: -18,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.works-list',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        },
+      )
+    })
+    return () => ctx.revert()
+  }, [])
   const wheel = projects.map(({ title, kind, year, image, href }) => ({
     title,
     note: `${kind} · ${year}`,

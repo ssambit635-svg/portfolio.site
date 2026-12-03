@@ -2135,3 +2135,23 @@ button {
     font-size: clamp(20px, 3.4vh, 28px);
   }
 }
+
+.hero-clock {
+  position: absolute;
+  left: 19.2%;
+  top: 62.6%;
+  width: 6.4%;
+  height: 5.2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b0e10;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: clamp(8px, 1.05vw, 15px);
+  letter-spacing: 0.08em;
+  color: #e9e4d4;
+  text-shadow: 0 0 8px rgba(233, 228, 212, 0.35);
+  pointer-events: none;
+  z-index: 3;
+}
