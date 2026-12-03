@@ -33,8 +33,8 @@ export default function MacLaptop() {
           ease: 'none',
           scrollTrigger: {
             trigger: stage,
-            start: 'top top',
-            end: '+=110%',
+            start: 'top 20%',
+            end: '+=100%',
             scrub: true,
             pin: true,
           },
