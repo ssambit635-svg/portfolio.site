@@ -70,25 +70,81 @@ export function buildCityIsland(
     scene.add(box)
   })
 
-  // Cargo ship gliding in the water
+  // 3D LEGO-style cargo ship gliding in the water
   const ship = new THREE.Group()
-  const hullMat = track(new THREE.MeshStandardMaterial({ color: 0x1e252b, roughness: 0.65 }))
-  const hull = new THREE.Mesh(track(new THREE.BoxGeometry(5.2, 0.75, 1.5)), hullMat)
-  hull.castShadow = true
-  ship.add(hull)
-
-  const bridgeMat = track(new THREE.MeshStandardMaterial({ color: 0xd8dad6, roughness: 0.5 }))
-  const bridge = new THREE.Mesh(track(new THREE.BoxGeometry(1.1, 0.9, 1.1)), bridgeMat)
-  bridge.position.set(-1.6, 0.75, 0)
-  bridge.castShadow = true
-  ship.add(bridge)
-
-  const shipCargo = new THREE.Mesh(
-    track(new THREE.BoxGeometry(2.4, 0.55, 1.1)),
-    track(new THREE.MeshStandardMaterial({ color: 0x2e7a74, roughness: 0.55 })),
+  const legoBlue = track(new THREE.MeshStandardMaterial({ color: 0x1b66c9, roughness: 0.38 }))
+  const legoGrey = track(new THREE.MeshStandardMaterial({ color: 0x8e959c, roughness: 0.45 }))
+  const legoWhite = track(new THREE.MeshStandardMaterial({ color: 0xf0f2f4, roughness: 0.35 }))
+  const legoYellow = track(new THREE.MeshStandardMaterial({ color: 0xe6b822, roughness: 0.4 }))
+  const legoRed = track(new THREE.MeshStandardMaterial({ color: 0xc9302c, roughness: 0.4 }))
+  const legoGlass = track(new THREE.MeshStandardMaterial({ color: 0x1a2026, roughness: 0.2 }))
+  const legoBeacon = track(
+    new THREE.MeshStandardMaterial({
+      color: 0xf5d63d,
+      emissive: 0xf5d63d,
+      emissiveIntensity: 0.5,
+    }),
   )
-  shipCargo.position.set(0.6, 0.6, 0)
-  ship.add(shipCargo)
+
+  // Stepped blue hull + tapered bow
+  const hullMain = new THREE.Mesh(track(new THREE.BoxGeometry(1.7, 0.7, 4.4)), legoBlue)
+  hullMain.castShadow = true
+  ship.add(hullMain)
+
+  const bowStep1 = new THREE.Mesh(track(new THREE.BoxGeometry(1.25, 0.72, 0.9)), legoBlue)
+  bowStep1.position.set(0, 0.04, 2.45)
+  bowStep1.castShadow = true
+  ship.add(bowStep1)
+
+  const bowStep2 = new THREE.Mesh(track(new THREE.BoxGeometry(0.75, 0.74, 0.7)), legoBlue)
+  bowStep2.position.set(0, 0.08, 3.05)
+  bowStep2.castShadow = true
+  ship.add(bowStep2)
+
+  // Grey deck
+  const deck = new THREE.Mesh(track(new THREE.BoxGeometry(1.5, 0.1, 4.0)), legoGrey)
+  deck.position.set(0, 0.38, 0.05)
+  ship.add(deck)
+
+  // Yellow & Red LEGO containers
+  const yellowCont = new THREE.Mesh(track(new THREE.BoxGeometry(1.15, 0.65, 1.25)), legoYellow)
+  yellowCont.position.set(0, 0.72, 0.85)
+  yellowCont.castShadow = true
+  ship.add(yellowCont)
+
+  const redCont = new THREE.Mesh(track(new THREE.BoxGeometry(1.15, 0.65, 1.25)), legoRed)
+  redCont.position.set(0, 0.72, -0.55)
+  redCont.castShadow = true
+  ship.add(redCont)
+
+  // White bridge / cabin at stern
+  const cabin = new THREE.Mesh(track(new THREE.BoxGeometry(1.35, 0.95, 1.0)), legoWhite)
+  cabin.position.set(0, 0.88, -1.75)
+  cabin.castShadow = true
+  ship.add(cabin)
+
+  const cabinWindows = new THREE.Mesh(track(new THREE.BoxGeometry(1.38, 0.22, 0.55)), legoGlass)
+  cabinWindows.position.set(0, 1.15, -1.65)
+  ship.add(cabinWindows)
+
+  // Bow mast + yellow beacon + deck crane
+  const bowMast = new THREE.Mesh(track(new THREE.CylinderGeometry(0.05, 0.06, 1.4, 8)), legoWhite)
+  bowMast.position.set(0, 1.1, 2.2)
+  ship.add(bowMast)
+
+  const beacon = new THREE.Mesh(track(new THREE.BoxGeometry(0.14, 0.18, 0.14)), legoBeacon)
+  beacon.position.set(0, 1.85, 2.2)
+  ship.add(beacon)
+
+  const cranePost = new THREE.Mesh(track(new THREE.CylinderGeometry(0.05, 0.06, 1.2, 8)), legoWhite)
+  cranePost.position.set(0.45, 1.0, 0.15)
+  ship.add(cranePost)
+
+  const craneJib = new THREE.Mesh(track(new THREE.BoxGeometry(0.08, 0.08, 1.3)), legoWhite)
+  craneJib.position.set(0.25, 1.45, 0.55)
+  craneJib.rotation.x = -0.35
+  craneJib.rotation.y = 0.35
+  ship.add(craneJib)
 
   ship.position.set(halfW + 7.5, -0.05, halfD + 3)
   scene.add(ship)
