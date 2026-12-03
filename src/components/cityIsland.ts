@@ -190,20 +190,84 @@ export function buildCityIsland(
   towerCab.position.set(-halfW - 6.8, 4.1, -halfD + 6)
   scene.add(towerCab)
 
-  // Airplane
+  // 3D LEGO-style Twin-Prop Fire/Rescue Airplane
   const plane = new THREE.Group()
-  const planeMat = track(new THREE.MeshStandardMaterial({ color: 0xe6e8e6, roughness: 0.35 }))
-  const fuselage = new THREE.Mesh(track(new THREE.BoxGeometry(0.45, 0.42, 2.2)), planeMat)
-  fuselage.castShadow = true
-  plane.add(fuselage)
-  const wings = new THREE.Mesh(track(new THREE.BoxGeometry(2.6, 0.08, 0.55)), planeMat)
-  wings.position.set(0, 0.02, 0.1)
+  const planeYellow = track(new THREE.MeshStandardMaterial({ color: 0xf2c21a, roughness: 0.36 }))
+  const planeRed = track(new THREE.MeshStandardMaterial({ color: 0xd12c24, roughness: 0.38 }))
+  const planeDark = track(new THREE.MeshStandardMaterial({ color: 0x1b1e23, roughness: 0.45 }))
+  const planePropMat = track(new THREE.MeshStandardMaterial({ color: 0x7b828a, roughness: 0.35 }))
+
+  // Yellow upper fuselage + red lower belly
+  const fuselageTop = new THREE.Mesh(track(new THREE.BoxGeometry(0.46, 0.28, 2.3)), planeYellow)
+  fuselageTop.position.set(0, 0.08, 0)
+  fuselageTop.castShadow = true
+  plane.add(fuselageTop)
+
+  const fuselageBelly = new THREE.Mesh(track(new THREE.BoxGeometry(0.46, 0.16, 2.2)), planeRed)
+  fuselageBelly.position.set(0, -0.14, -0.04)
+  plane.add(fuselageBelly)
+
+  // Black cockpit nose frame
+  const nose = new THREE.Mesh(track(new THREE.BoxGeometry(0.38, 0.24, 0.45)), planeDark)
+  nose.position.set(0, 0.02, 1.15)
+  nose.rotation.x = 0.25
+  plane.add(nose)
+
+  // High-mounted yellow wing + red wingtips
+  const wings = new THREE.Mesh(track(new THREE.BoxGeometry(2.8, 0.1, 0.55)), planeYellow)
+  wings.position.set(0, 0.24, 0.1)
   wings.castShadow = true
   plane.add(wings)
-  const tail = new THREE.Mesh(track(new THREE.BoxGeometry(0.9, 0.4, 0.3)), planeMat)
-  tail.position.set(0, 0.25, -0.95)
-  plane.add(tail)
-  plane.position.set(-halfW - 3.2, 0.32, -halfD + 4)
+
+  for (const side of [-1.45, 1.45]) {
+    const tip = new THREE.Mesh(track(new THREE.BoxGeometry(0.28, 0.1, 0.52)), planeRed)
+    tip.position.set(side, 0.24, 0.1)
+    plane.add(tip)
+  }
+
+  // Twin wing-mounted engines + spinning propellers
+  const props: THREE.Group[] = []
+  for (const side of [-0.72, 0.72]) {
+    const nacelle = new THREE.Mesh(track(new THREE.BoxGeometry(0.22, 0.22, 0.55)), planeYellow)
+    nacelle.position.set(side, 0.22, 0.28)
+    plane.add(nacelle)
+
+    const spinner = new THREE.Mesh(track(new THREE.BoxGeometry(0.14, 0.14, 0.16)), planeRed)
+    spinner.position.set(side, 0.22, 0.6)
+    plane.add(spinner)
+
+    const propGroup = new THREE.Group()
+    const b1 = new THREE.Mesh(track(new THREE.BoxGeometry(0.65, 0.06, 0.03)), planePropMat)
+    const b2 = new THREE.Mesh(track(new THREE.BoxGeometry(0.06, 0.65, 0.03)), planePropMat)
+    propGroup.add(b1, b2)
+    propGroup.position.set(side, 0.22, 0.62)
+    plane.add(propGroup)
+    props.push(propGroup)
+  }
+
+  // Red & yellow T-tail
+  const vTail = new THREE.Mesh(track(new THREE.BoxGeometry(0.1, 0.62, 0.42)), planeYellow)
+  vTail.position.set(0, 0.42, -0.98)
+  vTail.rotation.x = -0.2
+  plane.add(vTail)
+
+  const hTail = new THREE.Mesh(track(new THREE.BoxGeometry(1.05, 0.08, 0.28)), planeRed)
+  hTail.position.set(0, 0.72, -1.06)
+  plane.add(hTail)
+
+  // Landing gear
+  for (const [gx, gz] of [
+    [0, 0.85],
+    [-0.36, -0.1],
+    [0.36, -0.1],
+  ]) {
+    const wheel = new THREE.Mesh(track(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 8)), planeDark)
+    wheel.rotation.z = Math.PI / 2
+    wheel.position.set(gx, -0.28, gz)
+    plane.add(wheel)
+  }
+
+  plane.position.set(-halfW - 3.2, 0.42, -halfD + 4)
   scene.add(plane)
 
   /* ——— 4. Occasional 3D LEGO Rescue Helicopter —————————————————————————— */
