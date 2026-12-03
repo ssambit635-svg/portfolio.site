@@ -1,3 +1,6 @@
+import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import MacDesktop from './MacDesktop'
 import macbook from '../assets/macbook-studio.jpg'
 import '../mac-desktop.css'
@@ -10,10 +13,41 @@ import '../mac-desktop.css'
  * desktop sits exactly inside the bezel with no gap at any size.
  */
 export default function MacLaptop() {
+  const stageRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.innerWidth <= 960) return
+    const stage = stageRef.current
+    const frame = frameRef.current
+    if (!stage || !frame) return
+
+    gsap.registerPlugin(ScrollTrigger)
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        frame,
+        { scale: 1, transformOrigin: '50% 39%' },
+        {
+          scale: 1.88,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: stage,
+            start: 'top top',
+            end: '+=110%',
+            scrub: true,
+            pin: true,
+          },
+        },
+      )
+    }, stage)
+    return () => ctx.revert()
+  }, [])
+
   return (
-    <div className="lap-stage">
+    <div className="lap-stage" ref={stageRef}>
       <div className="lap-glow" aria-hidden="true" />
-      <div className="lap-frame">
+      <div className="lap-frame" ref={frameRef}>
         <img className="lap-photo" src={macbook} alt="" aria-hidden="true" decoding="async" />
         <div className="lap-floor" aria-hidden="true" />
         <div
