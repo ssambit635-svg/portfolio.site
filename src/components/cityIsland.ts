@@ -206,20 +206,81 @@ export function buildCityIsland(
   plane.position.set(-halfW - 3.2, 0.32, -halfD + 4)
   scene.add(plane)
 
-  /* ——— 4. Occasional Helicopter —————————————————————————————————————————— */
+  /* ——— 4. Occasional 3D LEGO Rescue Helicopter —————————————————————————— */
   const heli = new THREE.Group()
-  const heliMat = track(new THREE.MeshStandardMaterial({ color: 0x263238, roughness: 0.45 }))
-  const heliBody = new THREE.Mesh(track(new THREE.BoxGeometry(0.7, 0.55, 1.5)), heliMat)
+  const heliTeal = track(new THREE.MeshStandardMaterial({ color: 0x0d7a78, roughness: 0.38 }))
+  const heliWhite = track(new THREE.MeshStandardMaterial({ color: 0xf2f4f5, roughness: 0.35 }))
+  const heliLime = track(new THREE.MeshStandardMaterial({ color: 0xd9e82b, roughness: 0.35 }))
+  const heliBlack = track(new THREE.MeshStandardMaterial({ color: 0x1a1e22, roughness: 0.45 }))
+  const heliCanopy = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x38d8f0,
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.15,
+    }),
+  )
+
+  // Fuselage (teal lower + white side + neon-lime top)
+  const heliBody = new THREE.Mesh(track(new THREE.BoxGeometry(0.76, 0.36, 1.45)), heliTeal)
   heliBody.castShadow = true
   heli.add(heliBody)
 
-  const heliTail = new THREE.Mesh(track(new THREE.BoxGeometry(0.18, 0.18, 1.2)), heliMat)
-  heliTail.position.set(0, 0.1, -1.2)
+  const heliMid = new THREE.Mesh(track(new THREE.BoxGeometry(0.72, 0.28, 1.05)), heliWhite)
+  heliMid.position.set(0, 0.24, -0.08)
+  heliMid.castShadow = true
+  heli.add(heliMid)
+
+  const heliTop = new THREE.Mesh(track(new THREE.BoxGeometry(0.58, 0.16, 0.95)), heliLime)
+  heliTop.position.set(0, 0.42, -0.15)
+  heli.add(heliTop)
+
+  // Translucent cyan cockpit canopy
+  const canopy = new THREE.Mesh(track(new THREE.BoxGeometry(0.64, 0.36, 0.65)), heliCanopy)
+  canopy.position.set(0, 0.2, 0.52)
+  canopy.rotation.x = 0.28
+  heli.add(canopy)
+
+  // Tail boom + neon-lime stripe + fin + shrouded tail rotor
+  const heliTail = new THREE.Mesh(track(new THREE.BoxGeometry(0.2, 0.2, 1.35)), heliBlack)
+  heliTail.position.set(0, 0.16, -1.35)
   heli.add(heliTail)
 
-  const rotorMat = track(new THREE.MeshStandardMaterial({ color: 0x90a4ae, roughness: 0.3 }))
-  const mainRotor = new THREE.Mesh(track(new THREE.BoxGeometry(2.4, 0.04, 0.14)), rotorMat)
-  mainRotor.position.set(0, 0.38, 0)
+  const tailStripe = new THREE.Mesh(track(new THREE.BoxGeometry(0.22, 0.08, 1.1)), heliLime)
+  tailStripe.position.set(0, 0.26, -1.25)
+  heli.add(tailStripe)
+
+  const tailFin = new THREE.Mesh(track(new THREE.BoxGeometry(0.08, 0.48, 0.3)), heliBlack)
+  tailFin.position.set(0, 0.42, -1.9)
+  tailFin.rotation.x = -0.25
+  heli.add(tailFin)
+
+  const tailShroud = new THREE.Mesh(
+    track(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 12)),
+    heliWhite,
+  )
+  tailShroud.rotation.z = Math.PI / 2
+  tailShroud.position.set(0, 0.16, -2.02)
+  heli.add(tailShroud)
+
+  // Landing skids
+  for (const side of [-0.4, 0.4]) {
+    const skid = new THREE.Mesh(track(new THREE.BoxGeometry(0.08, 0.08, 1.55)), heliBlack)
+    skid.position.set(side, -0.34, 0.1)
+    heli.add(skid)
+    for (const zOff of [-0.35, 0.4]) {
+      const strut = new THREE.Mesh(track(new THREE.BoxGeometry(0.06, 0.2, 0.06)), heliBlack)
+      strut.position.set(side * 0.85, -0.22, zOff)
+      heli.add(strut)
+    }
+  }
+
+  // 4-blade black main rotor
+  const mainRotor = new THREE.Group()
+  const blade1 = new THREE.Mesh(track(new THREE.BoxGeometry(2.7, 0.04, 0.14)), heliBlack)
+  const blade2 = new THREE.Mesh(track(new THREE.BoxGeometry(0.14, 0.04, 2.7)), heliBlack)
+  mainRotor.add(blade1, blade2)
+  mainRotor.position.set(0, 0.56, -0.1)
   heli.add(mainRotor)
 
   heli.visible = false
