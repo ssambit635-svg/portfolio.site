@@ -1037,3 +1037,7 @@ footer#contact {
     inset: -16px;
   }
 }
+
+.lap-stage {
+  overflow: hidden;
+}
